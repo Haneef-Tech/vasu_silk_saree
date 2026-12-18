@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  --noolam-maroon: #6b162b;
+  --noolam-maroon-deep: #3a0b17;
+  --noolam-gold: #c9973b;
+  --noolam-gold-light: #e7c677;
+  --noolam-ivory: #fbf8f3;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  background-color: #ffffff;
+  color: #1a1315;
+  overflow-x: hidden;
+}
+
+.font-display-condensed {
+  font-family: var(--font-display), Impact, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-heritage-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.noolam-gradient-text {
+  background: linear-gradient(90deg, #6b162b 0%, #b35c2e 48%, #d4a14a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Marquee Ticker — GPU-accelerated */
+@keyframes noolam-ticker {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-noolam-ticker {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: noolam-ticker 32s linear infinite;
+}
+
+.animate-noolam-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Opposite vertical Muse Film columns — GPU-accelerated */
+@keyframes muse-scroll-up {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes muse-scroll-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+.animate-muse-up {
+  will-change: transform;
+  animation: muse-scroll-up 26s linear infinite;
+}
+
+.animate-muse-down {
+  will-change: transform;
+  animation: muse-scroll-down 26s linear infinite;
+}
+
+/* Optimize off-screen section painting during scroll */
+section {
+  content-visibility: auto;
+  contain-intrinsic-size: 720px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-noolam-ticker,
+  .animate-muse-up,
+  .animate-muse-down {
+    animation: none;
+  }
+}
+
+/* 3D Perspective utilities */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+/* Temple Gopuram Arch clip */
+.gopuram-arch-clip {
+  clip-path: polygon(
+    50% 0%,
+    55% 6%,
+    63% 11%,
+    73% 15%,
+    84% 21%,
+    92% 28%,
+    95% 36%,
+    95% 43%,
+    100% 45%,
+    100% 100%,
+    0% 100%,
+    0% 45%,
+    5% 43%,
+    5% 36%,
+    8% 28%,
+    16% 21%,
+    27% 15%,
+    37% 11%,
+    45% 6%
+  );
+}

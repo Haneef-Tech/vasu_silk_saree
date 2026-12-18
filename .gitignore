@@ -1,0 +1,25 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/staticfiles/
+backend/media/
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+*.tsbuildinfo
+
+# Environment & Secrets (keep .env.example templates)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env.local
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,125 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+{% if dashboard_metrics %}
+<section class="noolam-kpi-wrap">
+  <div class="noolam-kpi-header">
+    <div>
+      <h2>Heritage Store Overview</h2>
+      {% if dashboard_metrics.store_settings %}
+      <small style="color:#555;">
+        {{ dashboard_metrics.store_settings.address }} · Phone: {{ dashboard_metrics.store_settings.phone }} · Email: {{ dashboard_metrics.store_settings.email }} · DB: {{ dashboard_metrics.db_engine }}
+      </small>
+      {% endif %}
+    </div>
+    <div class="noolam-quick-links">
+      <a href="{% url 'admin:products_saree_add' %}" class="noolam-btn-primary">+ Add Saree</a>
+      <a href="{% url 'admin:products_category_add' %}" class="noolam-btn-secondary">+ Add Category</a>
+      <a href="{% url 'admin:bookings_booking_changelist' %}?booking_status__exact=PENDING" class="noolam-btn-secondary">Pending Bookings</a>
+    </div>
+  </div>
+
+  <div class="noolam-kpi-grid">
+    <div class="noolam-kpi-card">
+      <span class="kpi-label">Total Sarees</span>
+      <strong class="kpi-value">{{ dashboard_metrics.total_sarees }}</strong>
+      <span class="kpi-sub">{{ dashboard_metrics.available_sarees }} in stock · {{ dashboard_metrics.total_categories }} categories</span>
+    </div>
+    <div class="noolam-kpi-card">
+      <span class="kpi-label">Total Bookings</span>
+      <strong class="kpi-value">{{ dashboard_metrics.total_bookings }}</strong>
+      <span class="kpi-sub">All customer orders</span>
+    </div>
+    <div class="noolam-kpi-card kpi-amber">
+      <span class="kpi-label">Pending Bookings</span>
+      <strong class="kpi-value">{{ dashboard_metrics.pending_bookings }}</strong>
+      <span class="kpi-sub">Awaiting confirmation</span>
+    </div>
+    <div class="noolam-kpi-card kpi-blue">
+      <span class="kpi-label">Confirmed Bookings</span>
+      <strong class="kpi-value">{{ dashboard_metrics.confirmed_bookings }}</strong>
+      <span class="kpi-sub">{{ dashboard_metrics.processing_bookings }} processing · {{ dashboard_metrics.shipped_bookings }} shipped</span>
+    </div>
+    <div class="noolam-kpi-card kpi-green">
+      <span class="kpi-label">Completed Bookings</span>
+      <strong class="kpi-value">{{ dashboard_metrics.completed_bookings }}</strong>
+      <span class="kpi-sub">Delivered orders</span>
+    </div>
+    <div class="noolam-kpi-card kpi-red">
+      <span class="kpi-label">Cancelled Bookings</span>
+      <strong class="kpi-value">{{ dashboard_metrics.cancelled_bookings }}</strong>
+      <span class="kpi-sub">Stock restored</span>
+    </div>
+    <div class="noolam-kpi-card">
+      <span class="kpi-label">Total Customers</span>
+      <strong class="kpi-value">{{ dashboard_metrics.total_customers }}</strong>
+      <span class="kpi-sub">Registered shoppers</span>
+    </div>
+    <div class="noolam-kpi-card kpi-gold">
+      <span class="kpi-label">Completed Revenue</span>
+      <strong class="kpi-value">₹{{ dashboard_metrics.total_revenue_completed|floatformat:2 }}</strong>
+      <span class="kpi-sub">From delivered orders</span>
+    </div>
+  </div>
+
+  <div class="noolam-panels-grid">
+    <div class="noolam-panel">
+      <h3>Recent Bookings</h3>
+      {% if dashboard_metrics.recent_bookings %}
+      <table class="noolam-table">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in dashboard_metrics.recent_bookings %}
+          <tr>
+            <td><a href="{% url 'admin:bookings_booking_change' b.pk %}"><strong>{{ b.booking_id }}</strong></a></td>
+            <td>{{ b.customer_name }}<br><small>{{ b.customer_phone }}</small></td>
+            <td>₹{{ b.total_amount }}</td>
+            <td>{{ b.get_booking_status_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="noolam-empty">No bookings yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="noolam-panel">
+      <h3>Low Stock Sarees (≤ 3)</h3>
+      {% if dashboard_metrics.low_stock_sarees %}
+      <table class="noolam-table">
+        <thead>
+          <tr>
+            <th>Saree</th>
+            <th>Price</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in dashboard_metrics.low_stock_sarees %}
+          <tr>
+            <td><a href="{% url 'admin:products_saree_change' s.pk %}">{{ s.name }}</a></td>
+            <td>₹{{ s.effective_price }}</td>
+            <td><strong>{{ s.stock_quantity }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="noolam-empty">All sarees are well stocked.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Vasu Kanchipattu Sarees Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/noolam_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" class="noolam-brand">
+    <span class="noolam-brand-mark">VASU KANCHIPATTU SAREES</span>
+    <span class="noolam-brand-sub">Heritage Silk · Admin Dashboard</span>
+  </a>
+</div>
+{% endblock %}
