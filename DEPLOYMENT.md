@@ -37,13 +37,18 @@ This project is pre-configured for production deployment with **Supabase Postgre
 
 ---
 
-## 2. Deploy Frontend (`frontend/`) on Vercel
+## 2. Deploy Frontend (`frontend/`) on Netlify (Manual Drag & Drop OR Git)
 
-1. Import the repository in **Vercel** and set the **Root Directory** to `frontend`.
-2. **Environment Variables** (see `frontend/.env.example`):
-   - `NEXT_PUBLIC_API_URL`: `https://your-backend-domain.onrender.com`
-   - `NEXT_PUBLIC_SUPABASE_URL`: `https://quobzrapilfxwdyiflou.supabase.co`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: `sb_publishable_8nhjs1ph5sNnnZAZfX3aqA_TLA4iXC_`
-3. Deploy — Vercel automatically runs `npm run build` and serves the app.
-   - Storefront: `https://your-frontend-domain.vercel.app/`
-   - Admin redirect: `https://your-frontend-domain.vercel.app/admin` → opens your live Django `/admin/` dashboard.
+### Option A: Netlify Manual Drag & Drop (Instant)
+1. The pre-built static folder **`frontend/out/`** is already generated and ready to deploy!
+2. *(Optional — only if you deploy the Django backend to a live URL first)*:
+   Update `NEXT_PUBLIC_API_URL=https://your-backend-domain.onrender.com` in `frontend/.env.local`, then run:
+   ```powershell
+   cd frontend
+   npm run build
+   ```
+3. Open **Netlify Drop** (`https://app.netlify.com/drop`) and **drag and drop the `frontend/out` folder** directly into the browser window.
+
+### Option B: Netlify Git Deploy
+- Config is pre-saved in `netlify.toml` (`base = "frontend"`, `publish = "out"`, `command = "npm run build"`).
+- Add environment variables (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) in Netlify Site Settings.
