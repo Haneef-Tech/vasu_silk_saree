@@ -1,5 +1,15 @@
-export const API_BASE_URL =
+export const DEFAULT_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+export function getApiBaseUrl(): string {
+  if (typeof window !== "undefined") {
+    const custom = localStorage.getItem("vasu_backend_url");
+    if (custom && custom.trim()) return custom.trim().replace(/\/+$/, "");
+  }
+  return DEFAULT_API_BASE_URL;
+}
+
+export const API_BASE_URL = DEFAULT_API_BASE_URL;
 
 export interface StoreInfo {
   store_name: string;
@@ -143,7 +153,7 @@ async function apiRequest<T>(
     headers["Authorization"] = `Token ${token}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     headers,
     cache: "no-store",
@@ -268,7 +278,91 @@ export function formatINR(value: string | number): string {
 
 export function resolveMediaUrl(url: string | null | undefined, fallback = ""): string {
   if (!url) return fallback;
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  if (url.startsWith("/media/")) return `${API_BASE_URL}${url}`;
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) return url;
+  if (url.startsWith("/media/")) return `${getApiBaseUrl()}${url}`;
   return url;
 }
+
+export interface AdminDashboardData {
+  total_sarees: number;
+  available_sarees: number;
+  total_categories: number;
+  total_bookings: number;
+  pending_bookings: number;
+  confirmed_bookings: number;
+  processing_bookings: number;
+  shipped_bookings: number;
+  completed_bookings: number;
+  cancelled_bookings: number;
+  total_customers: number;
+  total_revenue_completed: string;
+}
+
+export interface AdminCustomer {
+  id: number;
+  username: string;
+  email: string;
+  full_name: string;
+  phone: string;
+  city: string;
+  total_bookings: number;
+  total_spent: string | null;
+  date_joined: string;
+}
+
+export const adminApi = {
+  getDashboard: (token: string) =>
+    apiRequest<AdminDashboardData>("/api/admin/dashboard/", {}, token),
+  getSarees: (token: string) =>
+    apiRequest<Saree[]>("/api/admin/sarees/", {}, token),
+  createSaree: (token: string, payload: Record<string, unknown>) =>
+    apiRequest<Saree>(
+      "/api/admin/sarees/",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    ),
+  updateSaree: (token: string, id: number, payload: Record<string, unknown>) =>
+    apiRequest<Saree>(
+      `/api/admin/sarees/${id}/`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+      token
+    ),
+  deleteSaree: (token: string, id: number) =>
+    fetch(`${getApiBaseUrl()}/api/admin/sarees/${id}/`, {
+      method: "DELETE",
+      headers: { Authorization: `Token ${token}` },
+    }).then((r) => {
+      if (!r.ok) throw new Error("Failed to delete saree");
+    }),
+  getCategories: (token: string) =>
+    apiRequest<Category[]>("/api/admin/categories/", {}, token),
+  createCategory: (token: string, payload: Record<string, unknown>) =>
+    apiRequest<Category>(
+      "/api/admin/categories/",
+      { method: "POST", body: JSON.stringify(payload) },
+      token
+    ),
+  deleteCategory: (token: string, id: number) =>
+    fetch(`${getApiBaseUrl()}/api/admin/categories/${id}/`, {
+      method: "DELETE",
+      headers: { Authorization: `Token ${token}` },
+    }).then((r) => {
+      if (!r.ok) throw new Error("Failed to delete category");
+    }),
+  getBookings: (token: string, query = "") =>
+    apiRequest<Booking[]>(`/api/admin/bookings/${query ? `?${query}` : ""}`, {}, token),
+  updateBookingStatus: (token: string, bookingId: string, bookingStatus: string) =>
+    apiRequest<{ message: string; booking: Booking }>(
+      `/api/admin/bookings/${encodeURIComponent(bookingId)}/status/`,
+      { method: "PATCH", body: JSON.stringify({ booking_status: bookingStatus }) },
+      token
+    ),
+  getCustomers: (token: string) =>
+    apiRequest<AdminCustomer[]>("/api/admin/customers/", {}, token),
+  updateStoreInfo: (token: string, payload: Partial<StoreInfo>) =>
+    apiRequest<StoreInfo>(
+      "/api/admin/store-info/",
+      { method: "PATCH", body: JSON.stringify(payload) },
+      token
+    ),
+};

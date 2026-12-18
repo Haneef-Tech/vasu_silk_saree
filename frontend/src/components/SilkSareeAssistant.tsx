@@ -41,7 +41,7 @@ function SilkSareeMedallion({ size = "md" }: { size?: "sm" | "md" }) {
 }
 
 export default function SilkSareeAssistant() {
-  const { storeInfo } = useStore();
+  const { storeInfo, sarees } = useStore();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -75,16 +75,21 @@ export default function SilkSareeAssistant() {
         ...prev,
         { role: "assistant", content: res.reply },
       ]);
-    } catch (err) {
+    } catch {
+      const q = query.toLowerCase();
+      let offlineReply = "";
+      if (q.includes("address") || q.includes("phone") || q.includes("contact") || q.includes("store")) {
+        offlineReply = `You can visit ${storeInfo.store_name} at ${storeInfo.address}. Call us at ${storeInfo.phone} or email ${storeInfo.email}.`;
+      } else if (q.includes("book") || q.includes("order") || q.includes("buy")) {
+        offlineReply =
+          "To book a saree: 1) Browse Pick a Silk, The Rack, or The Bridal Collection. 2) Click '+' or 'Add to bag'. 3) Sign in at the top right, open your Bag, enter your delivery address, and click 'Book Now · Cash on Delivery'.";
+      } else {
+        const top = sarees.slice(0, 4).map((s) => `• ${s.name} — ₹${parseFloat(s.effective_price).toLocaleString("en-IN")} (${s.fabric_type})`).join("\n");
+        offlineReply = `Here are our featured Kanchipattu silk sarees:\n${top}\n\nVisit ${storeInfo.address} or call ${storeInfo.phone} for custom bridal styling!`;
+      }
       setMessages((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          content:
-            err instanceof Error
-              ? err.message
-              : "Sorry, I could not connect right now. Please try again.",
-        },
+        { role: "assistant", content: offlineReply },
       ]);
     } finally {
       setLoading(false);
